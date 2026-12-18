@@ -5,6 +5,7 @@ it("negotiates MCP stdio and reports redacted, structured, recoverable defects",
   const client = await connect();
   const temp = await mkdtemp("tests/fixtures/probe-");
   try {
+    expect(client.getNegotiatedProtocolVersion()).toBe("2026-07-28");
     const { tools } = await client.listTools();
     expect(tools).toHaveLength(2);
     expect(tools.every((t) => t.inputSchema && t.outputSchema)).toBe(true);
