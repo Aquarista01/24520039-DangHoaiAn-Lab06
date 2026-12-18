@@ -28,10 +28,16 @@ it("negotiates MCP stdio and reports redacted, structured, recoverable defects",
       temp + "/host.txt",
       ["offline", "herokuapp", "com"].join("."),
     );
+    await writeFile(
+      temp + "/config.example",
+      ["AWS_SECRET_ACCESS_KEY", "SYNTHETIC_ONLY"].join("="),
+    );
     const env = await call("check_env_leaks", temp);
     expect(JSON.stringify(env.structuredContent)).toContain("unprotected-env");
     expect(JSON.stringify(env.structuredContent)).toContain("retired-host");
-    for (const dir of ["../", "missing-path", ".git"])
+    expect(JSON.stringify(env.structuredContent)).toContain("possible-secret");
+    expect(JSON.stringify(env)).not.toContain("SYNTHETIC_ONLY");
+    for (const dir of ["../", "missing-path", ".git", ".GIT", ".LOCAL"])
       expect((await call("check_env_leaks", dir)).isError).toBe(true);
     for (const tool of tools) {
       const clean = await call(tool.name, "apps");

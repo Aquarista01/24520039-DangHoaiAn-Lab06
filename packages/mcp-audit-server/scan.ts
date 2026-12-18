@@ -15,10 +15,13 @@ const excluded = new Set([
 ]);
 const blocked = (path: string) =>
   isAbsolute(path) ||
-  path.split(sep).some((p) => p === ".." || excluded.has(p));
+  path.split(sep).some((p) => p === ".." || excluded.has(p.toLowerCase()));
 type Finding = { file: string; line: number; rule: string };
 const secret =
-  /(?<![\w-])\b(?:[\w]*(?:secret|api[_-]?key|password|access[_-]?token|private[_-]?key|auth[_-]?token))["']?\s*[:=]\s*["'][^"'\s]{6,}["']|(?:AKIA[A-Z0-9]{16}|AIza[\w-]{35}|gh[pousr]_[\w]{20,}|sk-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)|mongodb(?:\+srv)?:\/\/[^/\s]+:[^/\s]+@/i;
+  /(?<![\w-])\b(?:[\w]*(?:secret|api[_-]?key|password|access[_-]?token|private[_-]?key|auth[_-]?token|secret_access_key))["']?\s*[:=]\s*["'][^"'\s]{6,}["']|(?:AKIA[A-Z0-9]{16}|AIza[\w-]{35}|gh[pousr]_[\w]{20,}|sk-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)|mongodb(?:\+srv)?:\/\/[^/\s]+:[^/\s]+@/i;
+// Unquoted dotenv and shell assignments. Ignore empty entries and variable references.
+const literal =
+  /^\s*(?:export\s+)?[\w-]*(?:secret|api[_-]?key|password|access[_-]?token|private[_-]?key|auth[_-]?token|secret_access_key)\s*=\s*[\w+/.=-]{6,}\s*(?:#.*)?$/i;
 const dead = /\b[\w-]+\.herokuapp\.com\b/i;
 
 function buttons(text: string, report: (line: number, rule: string) => void) {
@@ -120,7 +123,7 @@ export async function scan(dir: string, env: boolean) {
         findings.push({ file: ".gitignore", line: 1, rule: "unprotected-env" });
       for (const item of await readdir(path, { withFileTypes: true })) {
         if (
-          excluded.has(item.name) ||
+          excluded.has(item.name.toLowerCase()) ||
           item.isSymbolicLink() ||
           item.name === "fixtures"
         )
@@ -133,7 +136,7 @@ export async function scan(dir: string, env: boolean) {
     const name = basename(path);
     const report = (line: number, rule: string) =>
       findings.push({ file: file.split(sep).join("/"), line, rule });
-    if (/^\.env(?:\.|$)/.test(name) && name !== ".env.example") {
+    if (/^\.env(?:\.|$)/i.test(name) && name !== ".env.example") {
       if (env && !ignored(file)) report(1, "unprotected-env");
       return;
     }
@@ -147,7 +150,8 @@ export async function scan(dir: string, env: boolean) {
     const text = await readFile(path, "utf8");
     if (env)
       text.split(/\r?\n/).forEach((line, i) => {
-        if (secret.test(line)) report(i + 1, "possible-secret");
+        if (secret.test(line) || literal.test(line))
+          report(i + 1, "possible-secret");
         if (dead.test(line)) report(i + 1, "retired-host");
       });
     else if (/\.(?:[jt]sx?|html)$/i.test(name)) buttons(text, report);
