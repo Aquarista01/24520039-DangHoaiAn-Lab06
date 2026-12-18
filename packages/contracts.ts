@@ -4,7 +4,7 @@ export const PostSchema = z.object({
   authorUid: z.string().min(1),
   username: z.string().min(1),
   caption: z.string().trim().min(1).max(600),
-  mediaUrl: z.httpUrl(),
+  mediaUrl: z.url({ protocol: /^https?$/ }),
   createdAt: z.iso.datetime(),
   verified: z.boolean().default(false),
   alt: z.string().optional(),
