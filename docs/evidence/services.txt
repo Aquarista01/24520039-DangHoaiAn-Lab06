@@ -1,0 +1,8 @@
+Local integration run, 2026-12-18. No hosted services.
+npm run test:services
+PASS Firebase Auth Emulator register, logout, login and Admin verification
+PASS S3-compatible PUT, owner check, conditional GET/copy and fake image rejection
+PASS forged object returned HTTP 400 with no MongoDB record
+PASS Firebase bearer, Express, MongoDB persistence and Pusher SDK websocket delivery
+npm run test:sentry
+Error received: true Vital events: [ 'Web vital LCP', 'Web vital INP', 'Web vital CLS' ]
