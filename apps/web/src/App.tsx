@@ -9,7 +9,7 @@ import {
   Radio,
   ImagePlus,
 } from "lucide-react";
-import { Auth } from "./Account";
+import { Auth, useSession } from "./Account";
 import { StoriesStrip } from "./Stories";
 import { PostStream, useList } from "./Posts";
 import { useSocialFeed } from "./feed";
@@ -23,6 +23,7 @@ const views = [
   { name: "Saved", icon: Bookmark },
 ];
 export function App() {
+  const session = useSession();
   const { posts, receive, status, retry } = useSocialFeed();
   const [view, select] = useState(0);
   const [search, set] = useState("");
@@ -56,7 +57,7 @@ export function App() {
               onChange={(e) => set(e.target.value)}
             />
           </label>
-          <Auth />
+          <Auth session={session} />
         </div>
       </div>
       <main>
@@ -70,6 +71,7 @@ export function App() {
               <h1>Evidence feed</h1>
             </div>
             <EvidenceUploadForm
+              session={session}
               onPost={(raw) => {
                 receive(raw);
                 set("");

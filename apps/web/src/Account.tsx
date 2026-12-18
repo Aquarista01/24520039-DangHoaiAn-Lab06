@@ -12,8 +12,7 @@ export function useSession() {
   useEffect(() => observe(set), []);
   return session;
 }
-export function Auth() {
-  const session = useSession();
+export function Auth({ session }: { session: Session | null }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [register, setRegister] = useState(false);

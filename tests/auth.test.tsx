@@ -11,10 +11,13 @@ vi.mock("firebase/auth", () => ({
 it("keeps a single live Firebase listener while typing and unsubscribes on unmount", async () => {
   vi.stubEnv("VITE_MODE", "cloud");
   spies.subscribe.mockReturnValue(spies.release);
-  const { Auth } = await import("../apps/web/src/Account");
+  const { Auth, useSession } = await import("../apps/web/src/Account");
+  function AccountContainer() {
+    return <Auth session={useSession()} />;
+  }
   const ui = render(
     <StrictMode>
-      <Auth />
+      <AccountContainer />
     </StrictMode>,
   );
   const initial = spies.subscribe.mock.calls.length;

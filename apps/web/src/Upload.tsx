@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useId, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
 import { mediaSchema } from "../../../packages/contracts";
-import { useSession } from "./Account";
+import type { Session } from "./auth";
 import { upload } from "./uploadClient";
 
 export function ImageUpload({
@@ -51,10 +51,11 @@ export function ImageUpload({
 }
 export function EvidenceUploadForm({
   onPost,
+  session,
 }: {
+  session: Session | null;
   onPost: (raw: unknown) => void;
 }) {
-  const session = useSession();
   const ref = useRef<HTMLDialogElement>(null);
   const active = useRef<AbortController | null>(null);
   const [error, setError] = useState("");
