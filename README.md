@@ -9,7 +9,7 @@ Replay is a simulated esports evidence feed for #JusticeForHimassTanVuu. Its exa
 
 ## Run on Windows
 
-Use the complete branch **ex3-ci-career-readiness**. The repository was initially empty. GitHub selected the first exercise branch as the default. Earlier branches are milestones.
+Use the complete branch **ex3-ci-career-readiness**. This is the GitHub default. Earlier branches are milestones.
 
 Install Git, Node.js 24 with npm and Chrome. From the local repository root in PowerShell run
 
@@ -22,7 +22,7 @@ npm.cmd run dev
 
 Open [Replay](http://127.0.0.1:5173). Use **Sign in → Create account** with a disposable email and a unique practice password of at least eight characters. Add a caption and choose an image from apps/web/public. Watch the new post appear in a second tab. Use Tab, Enter and Escape to open and close stories. Like, Verify and Save persist on this browser. A community vote never awards a moderator badge. Share copies a link to a post in the current feed.
 
-Local mode requires no .env. The API on 4100 stores salted password hashes, sessions and posts in memory. The local storage adapter on 4200 holds binary data. Restarting the server clears both stores. Reloading a page clears its local sign-in. Vite proxies /api and the local event stream. Keep the exact loopback hostname above for CORS. Local mode is for practice only.
+Local mode requires no .env. The API on 4100 stores salted password hashes, sessions and posts in memory. The local storage adapter on 4200 holds binary data. Restarting the server clears both stores. Local tokens expire in one hour. Logout revokes the current local token. Reloading clears the browser's in-memory session. Vite proxies /api and the local event stream. Keep the exact loopback hostname above for CORS. Local mode is for practice only.
 
 ## Architecture
 
@@ -30,9 +30,17 @@ Local mode requires no .env. The API on 4100 stores salted password hashes, sess
 | --- | --- |
 | Browser | React 19, Vite 8, strict TypeScript, native dialogs and FormData in apps/web/src. The feed merges a bounded initial list with validated deltas by ID. |
 | API | Express 5 in apps/api/app.ts. GET /api/v2/posts returns the newest 20 posts. Both POST /api/v2/media/sign and POST /api/v2/posts require a bearer token. Errors include 401 for invalid credentials, 400 for invalid input and 403 for an unavailable or foreign object. |
-| Storage | apps/api/storage.ts signs a 120-second AWS S3 PUT for JPEG, PNG or WebP, 1 to 5,242,880 bytes. Content-Type, Content-Length and If-None-Match are signed. The browser supplies the length automatically. XHR sends bytes directly with progress and cancellation. The API checks the exact CDN path, UID-derived prefix and object metadata before saving. |
+| Storage | apps/api/storage.ts signs a 120-second AWS S3 PUT for JPEG, PNG or WebP, 1 to 5,242,880 bytes. Content-Type, Content-Length and If-None-Match are signed. The browser supplies the length automatically. XHR sends bytes directly with progress and cancellation. The API checks the exact CDN path, UID-derived prefix and actual image before saving. |
 | Persistence and events | apps/api/cloud.ts verifies Firebase ID tokens and writes metadata to Mongoose 8 with a descending creation time and ID index. Pusher sends posts/inserted after saving. An unsuccessful broadcast leaves the durable post available on reload. Local events use SSE. |
 | QA | packages/mcp-audit-server uses MCP v2 over stdio. agent wraps read-only checks and browser diagnostics, with human review for each edit. |
+
+## Media checks
+
+The browser submits the original filename, MIME type and byte count. The API rejects a mismatched extension (.jpg/.jpeg, .png or .webp). Older clients may omit the name. Storage keys are generated independently of filenames. The preview checks the signature, but only the storage checks authorize publication.
+
+- The local bucket consumes the grant, checks the exact size and MIME and validates the bytes before storing anything.
+- S3 accepts a signed direct PUT only to a private incoming/evidence/ key. On POST /api/v2/posts, the API checks ownership, reads the object metadata and downloads at most 5 MiB for inspection. The GET and storage-side copy use the original ETag and version ID when available. Only a validated image is copied to evidence/ with a fresh Content-Type. MongoDB stores its CDN URL and post metadata. Failures stop before persistence and broadcast.
+- apps/api/image.ts checks JPEG markers, PNG signature and end chunk or the WebP RIFF header, length and chunk type. Sharp decodes the pixels with a 40 million pixel ceiling and rejects decoder warnings. This catches a forged header or damaged image that a MIME filter could accept. No Multer is needed because the browser uploads to object storage directly. The API receives JSON and inspects the stored object independently.
 
 ## Optional service configuration
 
@@ -40,8 +48,8 @@ Copy the example at the root with `Copy-Item .env.example .env` once. Restart bo
 
 1. Set VITE_MODE to cloud. Enable email/password authentication in Firebase. Set VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN and VITE_FIREBASE_PROJECT_ID from the web app. Point GOOGLE_APPLICATION_CREDENTIALS to an external Admin credential for the same project.
 2. Provide MONGODB_URI for a dedicated database. Set PUSHER_APP_ID, PUSHER_SECRET, VITE_PUSHER_KEY and VITE_PUSHER_CLUSTER for one Channels app.
-3. Provide AWS_REGION, S3_BUCKET and the HTTPS CDN_BASE_URL mapped to the bucket root. Use the AWS credential chain or AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. Limit object access to PutObject and GetObject under evidence/. Keep writes private. Allow the CDN to read that prefix and serve it from a separate origin with nosniff.
-4. Configure bucket CORS for the exact web origin, PUT and the Content-Type and If-None-Match headers. The application does not proxy avatars or use Multer. Object headers validate transport metadata. They do not establish the actual file contents. A public deployment would also need content inspection before publication.
+3. Provide AWS_REGION, S3_BUCKET and the HTTPS CDN_BASE_URL mapped to the bucket root. Use the AWS credential chain or AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. Grant the service PutObject and GetObject under incoming/evidence/ and PutObject under evidence/. Versioned buckets also need GetObjectVersion on the source. Keep incoming/ private and expire staged objects with a lifecycle rule, including noncurrent versions. Allow the CDN to read only evidence/ from a separate origin with nosniff.
+4. Configure bucket CORS for the exact web origin, PUT and the Content-Type and If-None-Match headers. Block public bucket access. Test browser preflight and a full upload with the intended CDN before deployment.
 5. VITE_SENTRY_DSN independently enables a React error boundary, browser tracing and LCP, INP and CLS reporting. No DSN is required for the local lab. OPENAI_API_KEY and QA_MODEL enable the optional model run. Keep both server-side. Use synthetic data when running model-backed browser checks.
 
 ## Verification
@@ -75,7 +83,7 @@ The installed AI SDK 7 exposes ToolLoopAgent and isStepCount(15). Slide 27 and t
 - [MCP findings](docs/evidence/audit.json) and [browser tree and trace excerpt](docs/evidence/browser-mcp.txt)
 - [Career readiness](docs/career-readiness.md), [four defense scenarios](docs/live-defense.md), [agent rules](AGENTS.md) and [failure journal](AI_FAILURE_AUDIT.md)
 
-The local suite exercises real HTTP requests, loopback storage, synthetic identity and live local events. AWS signatures are generated offline. Hosted Firebase, S3, Pusher, MongoDB, Sentry ingestion and a paid model were not verified with external credentials.
+[Local integrations](docs/services.md) describes the Firebase emulator, MongoDB, S3-compatible storage, Pusher-compatible events, the Sentry SDK receiver and the local model review. These checks do not verify hosted accounts, CDN access, AWS policies or third-party dashboards. The ordinary suite requires none of these services.
 
 ## Measurement context
 

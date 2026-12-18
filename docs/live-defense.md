@@ -4,7 +4,7 @@ Draw the sequence from memory first. A signed-in browser requests a short-lived 
 
 ## A. Unsafe media upload
 
-Open apps/api/storage.ts and tests/storage.test.ts. The grant binds type, length and conditional creation for 120 seconds. The signed URL itself is sensitive. Inspecting object headers cannot establish image content. There is no avatar proxy here. For the hypothetical Multer exercise, use a patched version meeting the slide minimum of 2.3.0, a MIME allowlist in fileFilter and a 5 MiB limit. fileFilter receives metadata before the bytes are available. Check the signature in a bounded stream or after buffering, before publication. Reject mismatches.
+Open apps/api/storage.ts, apps/api/image.ts and tests/cloud-storage.test.ts. The grant binds type, length and conditional creation for 120 seconds. The signed URL itself is sensitive. Inspecting object headers cannot establish image content. Show the private staging key, bounded conditional read, signature check and pixel decode, then the conditional copy. An ETag change must prevent the post. The local bucket validates at PUT. There is no avatar proxy here. For the hypothetical Multer exercise, use a patched version meeting the slide minimum of 2.3.0, a MIME allowlist in fileFilter and a 5 MiB limit. fileFilter receives metadata before the bytes are available. Check the signature in a bounded stream or after buffering, before publication. Reject mismatches.
 
 ## B. Race between UI and Pusher
 
