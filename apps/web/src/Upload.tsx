@@ -1,47 +1,170 @@
-import { useRef } from "react";
+import { useRef, useState, useEffect, useId, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
+import { mediaSchema } from "../../../packages/contracts";
+import { useSession } from "./Account";
+import { upload } from "./uploadClient";
+
+export function ImageUpload({
+  busy,
+  onError,
+}: {
+  busy: boolean;
+  onError: (s: string) => void;
+}) {
+  const [preview, set] = useState("");
+  const id = useId();
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+  return (
+    <>
+      <label htmlFor={id}>Image · JPEG, PNG or WEBP up to 5 MB</label>
+      <input
+        type="file"
+        id={id}
+        name="image"
+        accept="image/jpeg,image/png,image/webp"
+        required
+        disabled={busy}
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          set("");
+          onError("");
+          if (!file) return;
+          if (
+            !mediaSchema.safeParse({ mimeType: file.type, size: file.size })
+              .success
+          ) {
+            e.currentTarget.value = "";
+            onError("Choose a JPEG, PNG or WEBP up to 5 MB.");
+            return;
+          }
+          set(URL.createObjectURL(file));
+        }}
+      />
+      {preview && <img alt="Selected evidence preview" src={preview} />}
+    </>
+  );
+}
 export function EvidenceUploadForm({
   onPost,
 }: {
   onPost: (raw: unknown) => void;
 }) {
+  const session = useSession();
   const ref = useRef<HTMLDialogElement>(null);
+  const active = useRef<AbortController | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [progress, set] = useState(0);
+  const [success, done] = useState(false);
+  const id = useId();
+  useEffect(() => () => active.current?.abort(), []);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!session || active.current) return;
+    const data = new FormData(e.currentTarget);
+    const file = data.get("image");
+    const caption = String(data.get("caption")).trim();
+    if (!(file instanceof File) || !caption)
+      return setError("Add a caption and image.");
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true);
+    setError("");
+    set(0);
+    try {
+      const post = await upload(
+        file,
+        caption,
+        await session.token(),
+        controller.signal,
+        set,
+      );
+      onPost(post);
+      done(true);
+    } catch (err) {
+      setError(
+        controller.signal.aborted
+          ? "Upload cancelled."
+          : err instanceof Error && err.name === "Error"
+            ? err.message
+            : "Check your connection and try again.",
+      );
+    } finally {
+      active.current = null;
+      setBusy(false);
+    }
+  }
   return (
     <>
-      <button className="primary" onClick={() => ref.current?.showModal()}>
+      <button
+        className="primary"
+        onClick={() => {
+          done(false);
+          setError("");
+          ref.current?.showModal();
+        }}
+      >
         <Plus />
         Add evidence
       </button>
-      <dialog aria-label="Add evidence" ref={ref}>
+      <dialog
+        aria-labelledby={id}
+        ref={ref}
+        onCancel={(e) => {
+          if (busy) {
+            e.preventDefault();
+            active.current?.abort();
+          }
+        }}
+      >
         <button
           className="close"
+          disabled={busy}
           aria-label="Close upload"
           onClick={() => ref.current?.close()}
         >
           <X />
         </button>
-        <h2>Add evidence</h2>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const form = new FormData(e.currentTarget);
-            onPost({
-              _id: crypto.randomUUID(),
-              username: "Guest",
-              authorUid: "draft",
-              mediaUrl: location.origin + "/stage.jpg",
-              caption: form.get("caption"),
-              createdAt: new Date().toISOString(),
-            });
-            ref.current?.close();
-          }}
-        >
-          <label>
-            Caption
-            <textarea name="caption" maxLength={600} required />
-          </label>
-          <button>Preview sample post</button>
-        </form>
+        <h2 id={id}>Add evidence</h2>
+        {!session ? (
+          <p>Sign in or create an account to add evidence.</p>
+        ) : success ? (
+          <p role="status">Evidence published.</p>
+        ) : (
+          <form onSubmit={submit}>
+            <label htmlFor={id + "caption"}>Caption</label>
+            <textarea
+              id={id + "caption"}
+              name="caption"
+              placeholder="Describe the frame and timestamp"
+              maxLength={600}
+              disabled={busy}
+              required
+            />
+            <ImageUpload busy={busy} onError={setError} />
+            {busy && (
+              <>
+                <progress
+                  aria-label="Upload progress"
+                  value={progress}
+                  max="100"
+                />
+                <button type="button" onClick={() => active.current?.abort()}>
+                  Cancel upload
+                </button>
+              </>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <button disabled={busy} className="primary">
+              {busy ? "Uploading " + progress + "%" : "Publish evidence"}
+            </button>
+          </form>
+        )}
       </dialog>
     </>
   );
