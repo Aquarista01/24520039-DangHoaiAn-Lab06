@@ -18,7 +18,7 @@ const blocked = (path: string) =>
   path.split(sep).some((p) => p === ".." || excluded.has(p));
 type Finding = { file: string; line: number; rule: string };
 const secret =
-  /\b(?:[\w-]*(?:secret|api[_-]?key|password|access[_-]?token|private[_-]?key|auth[_-]?token))["']?\s*[:=]\s*["'][^"'\s]{6,}["']|(?:AKIA[A-Z0-9]{16}|AIza[\w-]{35}|gh[pousr]_[\w]{20,}|sk-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)|mongodb(?:\+srv)?:\/\/[^/\s]+:[^/\s]+@/i;
+  /(?<![\w-])\b(?:[\w]*(?:secret|api[_-]?key|password|access[_-]?token|private[_-]?key|auth[_-]?token))["']?\s*[:=]\s*["'][^"'\s]{6,}["']|(?:AKIA[A-Z0-9]{16}|AIza[\w-]{35}|gh[pousr]_[\w]{20,}|sk-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)|mongodb(?:\+srv)?:\/\/[^/\s]+:[^/\s]+@/i;
 const dead = /\b[\w-]+\.herokuapp\.com\b/i;
 
 function buttons(text: string, report: (line: number, rule: string) => void) {
@@ -64,7 +64,11 @@ function buttons(text: string, report: (line: number, rule: string) => void) {
                 ? named(child.getText(source))
                 : ts.isJsxElement(child) &&
                   child.openingElement.tagName.getText(source) !== "svg" &&
-                  child.children.some((c) => ts.isJsxText(c) && c.text.trim()),
+                  child.children.some(
+                    (c) =>
+                      (ts.isJsxText(c) && c.text.trim()) ||
+                      (ts.isJsxExpression(c) && named(c.getText(source))),
+                  ),
           );
         if (
           !named(attrs.get("aria-label")) &&
