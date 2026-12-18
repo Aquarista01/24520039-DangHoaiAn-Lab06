@@ -31,7 +31,7 @@ export function localBucket(origin: string, web: string) {
         publicUrl: origin + "/" + key,
       };
     },
-    async owns(uid, url) {
+    async verifyAndPublish(uid, url) {
       return objects.get(url)?.uid === uid;
     },
   };

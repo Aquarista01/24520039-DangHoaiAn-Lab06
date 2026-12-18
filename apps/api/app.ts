@@ -9,6 +9,7 @@ import {
   PostSchema,
   type Post,
 } from "../../packages/contracts";
+import { InvalidImage } from "./image";
 import type { Storage } from "./storage";
 import { samples } from "./samples";
 
@@ -107,7 +108,7 @@ export function createApi(services: Services) {
   app.post("/api/v2/posts", async (req, res) => {
     const user: Identity = res.locals.user;
     const data = postInput.parse(req.body);
-    if (!(await services.storage.owns(user.uid, data.mediaUrl))) {
+    if (!(await services.storage.verifyAndPublish(user.uid, data.mediaUrl))) {
       res
         .status(403)
         .json({ error: "Media unavailable or owned by another user" });
@@ -123,7 +124,9 @@ export function createApi(services: Services) {
   });
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
     const bad =
-      error instanceof z.ZodError || [400, 413, 415].includes(error.status);
+      error instanceof InvalidImage ||
+      error instanceof z.ZodError ||
+      [400, 413, 415].includes(error.status);
     res
       .status(bad ? 400 : 500)
       .json({ error: bad ? "Invalid request" : "Service unavailable" });

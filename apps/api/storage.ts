@@ -3,17 +3,20 @@ import {
   S3Client,
   PutObjectCommand,
   HeadObjectCommand,
+  GetObjectCommand,
+  CopyObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { mediaSchema, type Media } from "../../packages/contracts";
 
+import { validateImage, InvalidImage } from "./image";
 export const ttl = 120;
 export type Storage = {
   sign: (
     uid: string,
     file: Media,
   ) => Promise<{ uploadUrl: string; publicUrl: string }>;
-  owns: (uid: string, url: string) => Promise<boolean>;
+  verifyAndPublish: (uid: string, url: string) => Promise<boolean>;
 };
 export function prefix(uid: string) {
   return "evidence/" + createHash("sha256").update(uid).digest("hex") + "/";
@@ -32,7 +35,7 @@ export function s3Storage(
       const Key = newKey(uid);
       const command = new PutObjectCommand({
         Bucket,
-        Key,
+        Key: "incoming/" + Key,
         ContentType: file.mimeType,
         ContentLength: file.size,
         IfNoneMatch: "*",
@@ -47,7 +50,7 @@ export function s3Storage(
       });
       return { uploadUrl, publicUrl: cdn + "/" + Key };
     },
-    async owns(uid, url) {
+    async verifyAndPublish(uid, url) {
       const base = cdn + "/" + prefix(uid);
       if (
         !url.startsWith(base) ||
@@ -55,17 +58,53 @@ export function s3Storage(
       )
         return false;
       try {
-        const object = await client.send(
-          new HeadObjectCommand({ Bucket, Key: url.slice(cdn.length + 1) }),
+        const destination = url.slice(cdn.length + 1);
+        const Key = "incoming/" + destination;
+        const head = await client.send(new HeadObjectCommand({ Bucket, Key }));
+        const meta = mediaSchema.safeParse({
+          mimeType: head.ContentType,
+          size: head.ContentLength,
+        });
+        if (!meta.success || !head.ETag || head.ContentEncoding)
+          throw new InvalidImage();
+        // Keep the source private. Pin both the inspection and the server-side copy to this version.
+        const source = { Bucket, Key, VersionId: head.VersionId };
+        const result = await client.send(
+          new GetObjectCommand({ ...source, IfMatch: head.ETag }),
         );
-        return mediaSchema.safeParse({
-          mimeType: object.ContentType,
-          size: object.ContentLength,
-        }).success;
+        if (!result.Body) throw new InvalidImage();
+        const bytes = Buffer.alloc(meta.data.size);
+        let count = 0;
+        for await (const chunk of result.Body as AsyncIterable<Uint8Array>) {
+          if (count + chunk.byteLength > bytes.length) throw new InvalidImage();
+          bytes.set(chunk, count);
+          count += chunk.byteLength;
+        }
+        if (count !== bytes.length) throw new InvalidImage();
+        await validateImage(bytes, meta.data);
+        const version = head.VersionId
+          ? "?versionId=" + encodeURIComponent(head.VersionId)
+          : "";
+        await client.send(
+          new CopyObjectCommand({
+            Bucket,
+            Key: destination,
+            CopySource: Bucket + "/" + Key + version,
+            CopySourceIfMatch: head.ETag,
+            ContentType: meta.data.mimeType,
+            MetadataDirective: "REPLACE",
+          }),
+        );
+        return true;
       } catch (error) {
         if (
           error instanceof Error &&
-          ["NotFound", "NoSuchKey"].includes(error.name)
+          [
+            "NotFound",
+            "NoSuchKey",
+            "PreconditionFailed",
+            "NoSuchVersion",
+          ].includes(error.name)
         )
           return false;
         throw error;

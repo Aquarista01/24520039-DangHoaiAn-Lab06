@@ -22,8 +22,8 @@ it("binds type, length, conditional creation and a 120 second lifetime in an act
   expect(params.get("X-Amz-SignedHeaders")?.split(";")).toEqual(
     expect.arrayContaining(["content-type", "content-length", "if-none-match"]),
   );
-  expect(await storage.owns("other", result.publicUrl)).toBe(false);
-  expect(await storage.owns("owner", result.publicUrl + "/../other")).toBe(
-    false,
-  );
+  expect(await storage.verifyAndPublish("other", result.publicUrl)).toBe(false);
+  expect(
+    await storage.verifyAndPublish("owner", result.publicUrl + "/../other"),
+  ).toBe(false);
 });
