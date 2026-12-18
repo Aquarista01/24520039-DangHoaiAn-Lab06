@@ -490,3 +490,16 @@ progress {
     gap: 4px;
   }
 }
+form img {
+  max-height: 22vh;
+  object-fit: contain;
+}
+@media (max-width: 420px) {
+  .eyebrow {
+    letter-spacing: 1px;
+    font-size: 10px;
+  }
+  .title {
+    flex-wrap: wrap;
+  }
+}
