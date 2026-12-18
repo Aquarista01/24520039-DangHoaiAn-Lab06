@@ -25,6 +25,9 @@
     "qa:local": "node --import tsx agent/run.ts --local",
     "test:services": "node --import tsx tests/services.ts"
   },
+  "overrides": {
+    "mongoose@8": { "mongodb": "6.22.0" }
+  },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
