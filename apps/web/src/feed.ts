@@ -55,6 +55,8 @@ export function useSocialFeed() {
     const controller = new AbortController();
     setStatus("loading");
     async function load() {
+      await Promise.resolve();
+      if (controller.signal.aborted) return;
       const res = await fetch("/api/v2/posts", {
         signal: AbortSignal.any([
           controller.signal,

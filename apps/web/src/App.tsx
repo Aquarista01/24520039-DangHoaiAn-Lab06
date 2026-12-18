@@ -48,6 +48,7 @@ export function App() {
           <label className="search">
             <Search />
             <input
+              name="search"
               type="search"
               aria-label="Search evidence"
               placeholder="Search evidence or contributors"
@@ -64,7 +65,7 @@ export function App() {
             <div>
               <span className="eyebrow">
                 <Radio />
-                Match room
+                Match room · Simulation
               </span>
               <h1>Evidence feed</h1>
             </div>
