@@ -1,3 +1,4 @@
+import { imageHeader } from "../../packages/image-header";
 import sharp from "sharp";
 import { mediaSchema, type Media } from "../../packages/contracts";
 
@@ -7,27 +8,20 @@ export class InvalidImage extends Error {
   }
 }
 
-const pngHeader = Buffer.from("89504e470d0a1a0a", "hex");
-const pngEnd = Buffer.from("0000000049454e44ae426082", "hex");
 function signature(bytes: Buffer) {
+  const type = imageHeader(bytes);
   if (
-    bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255])) &&
+    type === "image/jpeg" &&
     bytes.subarray(-2).equals(Buffer.from([255, 217]))
   )
-    return "image/jpeg";
+    return type;
   if (
-    bytes.subarray(0, 8).equals(pngHeader) &&
-    bytes.subarray(-12).equals(pngEnd)
+    type === "image/png" &&
+    bytes.subarray(-12).equals(Buffer.from("0000000049454e44ae426082", "hex"))
   )
-    return "image/png";
-  if (
-    bytes.length >= 20 &&
-    bytes.toString("latin1", 0, 4) === "RIFF" &&
-    bytes.readUInt32LE(4) === bytes.length - 8 &&
-    bytes.toString("latin1", 8, 12) === "WEBP" &&
-    ["VP8 ", "VP8L", "VP8X"].includes(bytes.toString("latin1", 12, 16))
-  )
-    return "image/webp";
+    return type;
+  if (type === "image/webp" && bytes.readUInt32LE(4) === bytes.length - 8)
+    return type;
 }
 export async function validateImage(bytes: Buffer, meta: Media) {
   if (

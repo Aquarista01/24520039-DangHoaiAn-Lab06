@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useId, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
+import { imageHeader } from "../../../packages/image-header";
 import { mediaSchema } from "../../../packages/contracts";
 import type { Session } from "./auth";
 import { upload } from "./uploadClient";
@@ -29,8 +30,9 @@ export function ImageUpload({
         accept="image/jpeg,image/png,image/webp"
         required
         disabled={busy}
-        onChange={(e) => {
-          const file = e.currentTarget.files?.[0];
+        onChange={async (e) => {
+          const input = e.currentTarget;
+          const file = input.files?.[0];
           set("");
           onError("");
           if (!file) return;
@@ -45,7 +47,19 @@ export function ImageUpload({
             onError("Choose a JPEG, PNG or WEBP up to 5 MB.");
             return;
           }
-          set(URL.createObjectURL(file));
+          try {
+            const first = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+            if (!input.isConnected || input.files?.[0] !== file) return;
+            if (imageHeader(first) !== file.type) throw Error();
+            set(URL.createObjectURL(file));
+          } catch {
+            if (input.files?.[0] === file) {
+              input.value = "";
+              onError(
+                "The image contents do not match the selected file type.",
+              );
+            }
+          }
         }}
       />
       {preview && <img alt="Selected evidence preview" src={preview} />}

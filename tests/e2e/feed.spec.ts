@@ -106,6 +106,13 @@ test("register, sign out, sign in, direct PUT and remote delta without refetch",
     buffer: Buffer.from("bad"),
   });
   await expect(page.getByRole("alert")).toBeVisible();
+  await input.setInputFiles({
+    name: "fake.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("this is not a PNG"),
+  });
+  await expect(page.getByRole("alert")).toContainText("contents do not match");
+  await expect(dialog.getByRole("img")).toHaveCount(0);
   await input.setInputFiles("apps/web/public/player.jpg");
   await expect(dialog.getByRole("img")).toBeVisible();
   if (process.env.CAPTURE)
