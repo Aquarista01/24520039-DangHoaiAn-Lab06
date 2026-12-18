@@ -3,108 +3,108 @@
 - Page Title: Replay • Evidence feed
 ### Snapshot r2
 ```yaml
-- generic [ref=f1e2]:
-  - link "Skip to posts" [ref=f1e3] [cursor=pointer]:
+- generic [ref=e2]:
+  - link "Skip to posts" [ref=e3] [cursor=pointer]:
     - /url: "#posts"
-  - generic [ref=f1e5]:
-    - link "Replay" [ref=f1e6] [cursor=pointer]:
+  - generic [ref=e5]:
+    - link "Replay" [ref=e6] [cursor=pointer]:
       - /url: ""
-    - searchbox "Search evidence" [ref=f1e11]
-    - button "Sign in" [ref=f1e12] [cursor=pointer]
-  - main [ref=f1e16]:
-    - generic [ref=f1e17]:
-      - generic [ref=f1e18]:
-        - generic [ref=f1e19]:
-          - generic [ref=f1e20]: Match room · Simulation
-          - heading "Evidence feed" [level=1] [ref=f1e27]
-        - button "Add evidence" [ref=f1e28] [cursor=pointer]
-      - region "Match stories" [ref=f1e30]:
-        - button "Arena view 00:00" [ref=f1e31] [cursor=pointer]:
-          - strong [ref=f1e37]: Arena view
-          - generic [ref=f1e38]: 00:00
-        - button "Player POV 04:15" [ref=f1e39] [cursor=pointer]:
-          - strong [ref=f1e42]: Player POV
-          - generic [ref=f1e43]: 04:15
-        - button "Hand cam 12:08" [ref=f1e44] [cursor=pointer]:
-          - strong [ref=f1e47]: Hand cam
-          - generic [ref=f1e48]: 12:08
-        - button "Finals recap 24:30" [ref=f1e49] [cursor=pointer]:
-          - strong [ref=f1e56]: Finals recap
-          - generic [ref=f1e57]: 24:30
-      - navigation "Filter posts" [ref=f1e58]:
-        - button "All posts" [pressed] [ref=f1e59] [cursor=pointer]
-        - button "Verified" [ref=f1e64] [cursor=pointer]
-        - button "Saved" [ref=f1e68] [cursor=pointer]
-      - article [ref=f1e99]:
-        - generic [ref=f1e100]:
-          - generic [ref=f1e101]: "NO"
-          - generic [ref=f1e102]:
-            - strong [ref=f1e103]: Northstar
-            - time [ref=f1e104]: 18 Dec, 14:07
-          - generic "Moderator verified" [ref=f1e105]
-          - button "Save post by Northstar" [ref=f1e109] [cursor=pointer]
-        - paragraph [ref=f1e112]: Opening ceremony at 00:00. Use the center screen as a reference when matching timestamps across camera angles.
-        - img "A violet-lit arena with three chevrons over the stage" [ref=f1e113]
-        - generic [ref=f1e114]:
-          - button "Like" [ref=f1e115] [cursor=pointer]
-          - button "Verify" [ref=f1e118] [cursor=pointer]
-          - button "Share" [ref=f1e122] [cursor=pointer]
-      - article [ref=f1e129]:
-        - generic [ref=f1e130]:
-          - generic [ref=f1e131]: FR
-          - generic [ref=f1e132]:
-            - strong [ref=f1e133]: Frame Lab
-            - time [ref=f1e134]: 18 Dec, 13:55
-          - button "Save post by Frame Lab" [ref=f1e135] [cursor=pointer]
-        - paragraph [ref=f1e138]: The hand camera includes the keyboard at 12:08. This crop leaves the display out of frame.
-        - img "A hand over a backlit keyboard" [ref=f1e139]
-        - generic [ref=f1e140]:
-          - button "Like" [ref=f1e141] [cursor=pointer]
-          - button "Verify" [ref=f1e144] [cursor=pointer]
-          - button "Share" [ref=f1e148] [cursor=pointer]
-      - article [ref=f1e155]:
-        - generic [ref=f1e156]:
-          - generic [ref=f1e157]: BL
-          - generic [ref=f1e158]:
-            - strong [ref=f1e159]: Blue Shift
-            - time [ref=f1e160]: 18 Dec, 13:43
-          - button "Save post by Blue Shift" [ref=f1e161] [cursor=pointer]
-        - paragraph [ref=f1e164]: Player view at 04:15. Compare the broadcast clock before interpreting a delay.
-        - img "An esports player wearing a headset" [ref=f1e165]
-        - generic [ref=f1e166]:
-          - button "Like" [ref=f1e167] [cursor=pointer]
-          - button "Verify" [ref=f1e170] [cursor=pointer]
-          - button "Share" [ref=f1e174] [cursor=pointer]
-    - complementary [ref=f1e72]:
-      - generic [ref=f1e73]:
-        - generic [ref=f1e74]: Community dossier
-        - heading "#JusticeForHimassTanVuu" [level=2] [ref=f1e77]
-        - paragraph [ref=f1e78]: Match footage and camera angles collected for community review.
-        - strong [ref=f1e79]: Simulated data
-        - paragraph [ref=f1e80]: Fictional examples for practice. No claims about real players.
-      - generic [ref=f1e81]:
-        - heading "Match timeline" [level=2] [ref=f1e82]
-        - list [ref=f1e86]:
-          - listitem [ref=f1e87]: 00:00Arena opens
-          - listitem [ref=f1e88]: 04:15Player view connected
-          - listitem [ref=f1e89]: 12:08Hand cam synced
-          - listitem [ref=f1e90]: 24:30Final ceremony
-      - generic [ref=f1e91]:
-        - heading "Posting guide" [level=2] [ref=f1e92]
-        - paragraph [ref=f1e97]: Include the source and match time. Describe only what you see. Keep personal information private.
-        - paragraph [ref=f1e98]: Likes, votes and saves stay on this device. Only moderators can award a badge.
+    - searchbox "Search evidence" [ref=e11]
+    - button "Sign in" [ref=e12] [cursor=pointer]
+  - main [ref=e16]:
+    - generic [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e20]: Match room · Simulation
+          - heading "Evidence feed" [level=1] [ref=e27]
+        - button "Add evidence" [ref=e28] [cursor=pointer]
+      - region "Match stories" [ref=e30]:
+        - button "Arena view 00:00" [ref=e31] [cursor=pointer]:
+          - strong [ref=e37]: Arena view
+          - generic [ref=e38]: 00:00
+        - button "Player POV 04:15" [ref=e39] [cursor=pointer]:
+          - strong [ref=e42]: Player POV
+          - generic [ref=e43]: 04:15
+        - button "Hand cam 12:08" [ref=e44] [cursor=pointer]:
+          - strong [ref=e47]: Hand cam
+          - generic [ref=e48]: 12:08
+        - button "Finals recap 24:30" [ref=e49] [cursor=pointer]:
+          - strong [ref=e56]: Finals recap
+          - generic [ref=e57]: 24:30
+      - navigation "Filter posts" [ref=e58]:
+        - button "All posts" [pressed] [ref=e59] [cursor=pointer]
+        - button "Verified" [ref=e64] [cursor=pointer]
+        - button "Saved" [ref=e68] [cursor=pointer]
+      - article [ref=e99]:
+        - generic [ref=e100]:
+          - generic [ref=e101]: "NO"
+          - generic [ref=e102]:
+            - strong [ref=e103]: Northstar
+            - time [ref=e104]: 18 Dec, 15:10
+          - generic "Moderator verified" [ref=e105]
+          - button "Save post by Northstar" [ref=e109] [cursor=pointer]
+        - paragraph [ref=e112]: Opening ceremony at 00:00. Use the center screen as a reference when matching timestamps across camera angles.
+        - img "A violet-lit arena with three chevrons over the stage" [ref=e113]
+        - generic [ref=e114]:
+          - button "Like" [ref=e115] [cursor=pointer]
+          - button "Verify" [ref=e118] [cursor=pointer]
+          - button "Share" [ref=e122] [cursor=pointer]
+      - article [ref=e129]:
+        - generic [ref=e130]:
+          - generic [ref=e131]: FR
+          - generic [ref=e132]:
+            - strong [ref=e133]: Frame Lab
+            - time [ref=e134]: 18 Dec, 14:58
+          - button "Save post by Frame Lab" [ref=e135] [cursor=pointer]
+        - paragraph [ref=e138]: The hand camera includes the keyboard at 12:08. This crop leaves the display out of frame.
+        - img "A hand over a backlit keyboard" [ref=e139]
+        - generic [ref=e140]:
+          - button "Like" [ref=e141] [cursor=pointer]
+          - button "Verify" [ref=e144] [cursor=pointer]
+          - button "Share" [ref=e148] [cursor=pointer]
+      - article [ref=e155]:
+        - generic [ref=e156]:
+          - generic [ref=e157]: BL
+          - generic [ref=e158]:
+            - strong [ref=e159]: Blue Shift
+            - time [ref=e160]: 18 Dec, 14:46
+          - button "Save post by Blue Shift" [ref=e161] [cursor=pointer]
+        - paragraph [ref=e164]: Player view at 04:15. Compare the broadcast clock before interpreting a delay.
+        - img "An esports player wearing a headset" [ref=e165]
+        - generic [ref=e166]:
+          - button "Like" [ref=e167] [cursor=pointer]
+          - button "Verify" [ref=e170] [cursor=pointer]
+          - button "Share" [ref=e174] [cursor=pointer]
+    - complementary [ref=e72]:
+      - generic [ref=e73]:
+        - generic [ref=e74]: Community dossier
+        - heading "#JusticeForHimassTanVuu" [level=2] [ref=e77]
+        - paragraph [ref=e78]: Match footage and camera angles collected for community review.
+        - strong [ref=e79]: Simulated data
+        - paragraph [ref=e80]: Fictional examples for practice. No claims about real players.
+      - generic [ref=e81]:
+        - heading "Match timeline" [level=2] [ref=e82]
+        - list [ref=e86]:
+          - listitem [ref=e87]: 00:00Arena opens
+          - listitem [ref=e88]: 04:15Player view connected
+          - listitem [ref=e89]: 12:08Hand cam synced
+          - listitem [ref=e90]: 24:30Final ceremony
+      - generic [ref=e91]:
+        - heading "Posting guide" [level=2] [ref=e92]
+        - paragraph [ref=e97]: Include the source and match time. Describe only what you see. Keep personal information private.
+        - paragraph [ref=e98]: Likes, votes and saves stay on this device. Only moderators can award a badge.
 ```
 ## Console messages
 <no console messages found>
 ## Network requests
 Showing 1-2 of 2 (Page 1 of 1).
-reqid=68 GET http://127.0.0.1:5173/api/v2/posts [304]
-reqid=69 GET http://127.0.0.1:5173/api/local/events [200]
+reqid=70 GET http://127.0.0.1:5173/api/v2/posts [304]
+reqid=71 GET http://127.0.0.1:5173/api/local/events [200]
 Status: 304
 The performance trace has been stopped.
 ## Summary of Performance trace findings:
 URL: http://127.0.0.1:5173/
-Trace bounds: {min: 464534232358µs, max: 464540151962µs}
+Trace bounds: {min: 468162602193µs, max: 468168648154µs}
 CPU throttling: 1x
 Network throttling: none
 
@@ -115,12 +115,12 @@ The following is a list of insight sets. An insight set covers a specific part o
 ## insight set id: NAVIGATION_0
 
 URL: http://127.0.0.1:5173/
-Bounds: {min: 464534239673µs, max: 464540151962µs}
+Bounds: {min: 468162608372µs, max: 468168648154µs}
 Metrics (lab / observed):
-  - LCP: 1736 ms, event: (eventKey: r-17286, ts: 464535975640), nodeId: 71
+  - LCP: 1848 ms, event: (eventKey: r-17443, ts: 468164456598), nodeId: 78
   - LCP breakdown:
-    - TTFB: 31 ms, bounds: {min: 464534239673µs, max: 464534270710.99994µs}
-    - Load delay: 1,312 ms, bounds: {min: 464534270710.99994µs, max: 464535583101µs}
-    - Load duration: 16 ms, bounds: {min: 464535583101µs, max: 464535599018µs}
-    - Render delay: 377 ms, bounds: {min: 464535599018µs, max: 464535975640µs}
-  - CLS: 0.00, event: (eventKey: c-16041, ts: 464535925471)
+    - TTFB: 13 ms, bounds: {min: 468162608372µs, max: 468162621315µs}
+    - Load delay: 1,383 ms, bounds: {min: 468162621315µs, max: 468164003856µs}
+    - Load duration: 15 ms, bounds: {min: 468164003856µs, max: 468164018486µs}
+    - Render delay: 438 ms, bounds: {min: 468164018486µs, max: 468164456598µs}
+  - CLS: 0.00, event: (eventKey: c-12002, ts: 468164260115)
