@@ -110,3 +110,9 @@ it("never serves or publishes a fake image, even at the signed length", async ()
       .status,
   ).toBe(403);
 });
+it("revokes a local bearer on logout without revoking other sessions", async () => {
+  const bearer = await register("expire@example.org");
+  expect((await post("local/logout", {}, bearer)).status).toBe(204);
+  expect((await post("v2/media/sign", file, bearer)).status).toBe(401);
+  expect((await post("v2/media/sign", file, token)).status).toBe(200);
+});

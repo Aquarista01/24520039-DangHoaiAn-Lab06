@@ -6,6 +6,7 @@ export function localIdentity() {
   const sessions = new Map<string, Identity>();
   return {
     verify: async (token: string) => sessions.get(token),
+    logout: (token: string) => sessions.delete(token),
     login: (body: unknown, register: boolean) => {
       const { email, password } = z
         .object({
@@ -21,6 +22,7 @@ export function localIdentity() {
       users.set(email, { uid, hash });
       const token = randomUUID();
       sessions.set(token, { uid, username: email.split("@")[0] });
+      setTimeout(() => sessions.delete(token), 3600000).unref();
       return { token };
     },
   };

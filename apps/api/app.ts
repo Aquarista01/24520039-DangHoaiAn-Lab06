@@ -68,6 +68,14 @@ export function createApi(services: Services) {
       }
       res.json(result);
     });
+    app.post("/api/local/logout", (req, res) => {
+      const token = /^Bearer (\S+)$/i.exec(req.get("Authorization") || "")?.[1];
+      if (!token || !local.identity.logout(token)) {
+        res.sendStatus(401);
+        return;
+      }
+      res.sendStatus(204);
+    });
     app.get("/api/local/events", (req, res) => {
       res.writeHead(200, {
         "Content-Type": "text/event-stream",

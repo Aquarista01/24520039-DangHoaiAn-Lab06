@@ -72,5 +72,13 @@ export async function authenticate(
 }
 export async function logout() {
   if (firebase) return signOut(firebase);
+  if (current) {
+    const response = await fetch("/api/local/logout", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + (await current.token()) },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok && response.status !== 401) throw Error("Logout failed");
+  }
   update(null);
 }
