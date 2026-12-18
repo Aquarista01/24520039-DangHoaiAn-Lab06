@@ -1,75 +1,78 @@
-[
-  {
-    "name": "check_env_leaks",
-    "dir": ".",
-    "isError": false,
-    "structuredContent": {
-      "scanned": 60,
-      "findings": []
+{
+  "version": "2026-07-28",
+  "results": [
+    {
+      "name": "check_env_leaks",
+      "dir": ".",
+      "isError": false,
+      "structuredContent": {
+        "scanned": 63,
+        "findings": []
+      }
+    },
+    {
+      "name": "audit_wcag_buttons",
+      "dir": "apps/web/src",
+      "isError": false,
+      "structuredContent": {
+        "scanned": 11,
+        "findings": []
+      }
+    },
+    {
+      "name": "check_env_leaks",
+      "dir": "tests/fixtures/synthetic.txt",
+      "isError": true,
+      "structuredContent": {
+        "scanned": 1,
+        "findings": [
+          {
+            "file": "tests/fixtures/synthetic.txt",
+            "line": 1,
+            "rule": "possible-secret"
+          },
+          {
+            "file": "tests/fixtures/synthetic.txt",
+            "line": 2,
+            "rule": "possible-secret"
+          }
+        ]
+      }
+    },
+    {
+      "name": "audit_wcag_buttons",
+      "dir": "tests/fixtures/broken.tsx",
+      "isError": true,
+      "structuredContent": {
+        "scanned": 1,
+        "findings": [
+          {
+            "file": "tests/fixtures/broken.tsx",
+            "line": 2,
+            "rule": "use-native-button"
+          },
+          {
+            "file": "tests/fixtures/broken.tsx",
+            "line": 2,
+            "rule": "missing-accessible-name"
+          },
+          {
+            "file": "tests/fixtures/broken.tsx",
+            "line": 2,
+            "rule": "invalid-pressed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check_env_leaks",
+      "dir": "../",
+      "isError": true,
+      "structuredContent": {
+        "scanned": 0,
+        "findings": [],
+        "error": "Cannot scan this path within the project."
+      }
     }
-  },
-  {
-    "name": "audit_wcag_buttons",
-    "dir": "apps/web/src",
-    "isError": false,
-    "structuredContent": {
-      "scanned": 11,
-      "findings": []
-    }
-  },
-  {
-    "name": "check_env_leaks",
-    "dir": "tests/fixtures/synthetic.txt",
-    "isError": true,
-    "structuredContent": {
-      "scanned": 1,
-      "findings": [
-        {
-          "file": "tests/fixtures/synthetic.txt",
-          "line": 1,
-          "rule": "possible-secret"
-        },
-        {
-          "file": "tests/fixtures/synthetic.txt",
-          "line": 2,
-          "rule": "possible-secret"
-        }
-      ]
-    }
-  },
-  {
-    "name": "audit_wcag_buttons",
-    "dir": "tests/fixtures/broken.tsx",
-    "isError": true,
-    "structuredContent": {
-      "scanned": 1,
-      "findings": [
-        {
-          "file": "tests/fixtures/broken.tsx",
-          "line": 2,
-          "rule": "use-native-button"
-        },
-        {
-          "file": "tests/fixtures/broken.tsx",
-          "line": 2,
-          "rule": "missing-accessible-name"
-        },
-        {
-          "file": "tests/fixtures/broken.tsx",
-          "line": 2,
-          "rule": "invalid-pressed"
-        }
-      ]
-    }
-  },
-  {
-    "name": "check_env_leaks",
-    "dir": "../",
-    "isError": true,
-    "structuredContent": {
-      "scanned": 0,
-      "findings": [],
-      "error": "Cannot scan this path within the project."
-    }
-  }
-]
+  ]
+}

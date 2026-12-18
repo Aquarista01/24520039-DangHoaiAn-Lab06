@@ -19,4 +19,3 @@ Open packages/mcp-audit-server/index.ts. Register a Zod input and output schema,
 - First 30 seconds. Check response.ok in uploadClient.ts. A rejected HTTP status still resolves fetch.
 - Next 30 seconds. Inspect dependencies and cleanup in feed.ts. A closed-over posts array can discard a concurrent insert.
 - Last 30 seconds. Find mediaSchema.parse and postInput.parse in apps/api/app.ts. Try an oversized file and an injected author UID in tests/api.test.ts.
-

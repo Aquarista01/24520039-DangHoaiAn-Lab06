@@ -65,7 +65,7 @@ Lighthouse opens a production preview on 4173 and audits the rendered article at
 
 ## MCP and the model loop
 
-From the root launch `node --import tsx packages/mcp-audit-server/index.ts` for a raw stdio host. The [v2 SDK](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/servers/tools.md) exposes registerTool with Zod 4 input and output schemas. There is no HTTP MCP listener. The built-in tools check_env_leaks and audit_wcag_buttons take a relative dir such as apps or tests/fixtures/broken.tsx. The latter is an intentional defect. The scanner skips dependencies, generated folders and nested fixture folders during normal scans. Name fixtures explicitly to exercise them. These are heuristics, so compare findings with the rendered tree.
+From the root launch `node --import tsx packages/mcp-audit-server/index.ts` for a raw stdio host. The [v2 SDK](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/servers/tools.md) exposes registerTool with Zod 4 input and output schemas. The slide 26 transport example negotiated 2025-11-25 in the installed SDK. The audit server uses serveStdio(createServer) and the local client pins 2026-07-28 via server/discover. tests/mcp.test.ts checks the negotiated revision. Browser MCP connections retain their own defaults. There is no HTTP MCP listener. The built-in tools check_env_leaks and audit_wcag_buttons take a relative dir such as apps or tests/fixtures/broken.tsx. The latter is an intentional defect. The scanner skips dependencies, generated folders and nested fixture folders during normal scans. Name fixtures explicitly to exercise them. These are heuristics, so compare findings with the rendered tree.
 
 The installed AI SDK 7 exposes ToolLoopAgent and isStepCount(15). Slide 27 and the rubric set the cap used here. The illustrative toolApproval map is implemented with the SDK's needsApproval on applyPatch plus a separate terminal review. The model has no direct write callback. Only the exact response APPROVE in an interactive terminal authorizes one unambiguous replacement in an existing top-level web component. Without a model, npm run qa runs the static tools. Vitest uses a scripted model to check the cap and denial. The browser command uses isolated Chrome sessions and page-scoped DevTools calls.
 
@@ -76,3 +76,7 @@ The installed AI SDK 7 exposes ToolLoopAgent and isStepCount(15). Slide 27 and t
 - [Career readiness](docs/career-readiness.md), [four defense scenarios](docs/live-defense.md), [agent rules](AGENTS.md) and [failure journal](AI_FAILURE_AUDIT.md)
 
 The local suite exercises real HTTP requests, loopback storage, synthetic identity and live local events. AWS signatures are generated offline. Hosted Firebase, S3, Pusher, MongoDB, Sentry ingestion and a paid model were not verified with external credentials.
+
+## Measurement context
+
+[Core Web Vitals](docs/evidence/vitals.json) records one automated desktop Chrome run on the local production preview. The test loaded the first image and clicked Like and Verified with web-vitals 6 reporting changes. LCP and INP use milliseconds. CLS is unitless. The DevTools MCP trace used a separate development reload. Neither run describes real users.
