@@ -22,7 +22,7 @@
     "verify": "npm run typecheck && npm run lint && npm test && npm run e2e && npm run build",
     "lighthouse": "node tests/lighthouse.mjs",
     "test:sentry": "node --import tsx tests/sentry.mjs",
-    "test:services": "node --env-file=.local/.env.services --import tsx tests/services.ts"
+    "test:services": "node --import tsx tests/services.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

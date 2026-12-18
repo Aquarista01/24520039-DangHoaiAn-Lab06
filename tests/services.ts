@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { parseEnv } from "node:util";
+import { z } from "zod/v4";
 import { once } from "node:events";
 import { initializeApp } from "firebase/app";
 import {
@@ -35,8 +37,22 @@ const host = "127.0.0.1";
 const Bucket = "replay-lab06";
 const origin = "https://cdn.example.org";
 const endpoint = "http://127.0.0.1:18333";
+const required = z.string().min(1);
+const local = z
+  .object({
+    AWS_ACCESS_KEY_ID: required,
+    AWS_SECRET_ACCESS_KEY: required,
+    VITE_PUSHER_KEY: required,
+    PUSHER_APP_ID: required,
+    PUSHER_SECRET: required,
+  })
+  .parse(parseEnv(await readFile(".local/.env.services", "utf8")));
 const s3 = new S3Client({
   endpoint,
+  credentials: {
+    accessKeyId: local.AWS_ACCESS_KEY_ID,
+    secretAccessKey: local.AWS_SECRET_ACCESS_KEY,
+  },
   forcePathStyle: true,
   region: "us-east-1",
   requestChecksumCalculation: "WHEN_REQUIRED",
@@ -96,15 +112,15 @@ async function images() {
 async function pipeline() {
   const token = await identity();
   await images();
-  const key = process.env.VITE_PUSHER_KEY!;
+  const key = local.VITE_PUSHER_KEY;
   const port = 16001;
   const pusher = new Pusher({
     host,
     port: String(port),
     useTLS: false,
-    appId: process.env.PUSHER_APP_ID!,
+    appId: local.PUSHER_APP_ID,
     key,
-    secret: process.env.PUSHER_SECRET!,
+    secret: local.PUSHER_SECRET,
   });
   const socket = new PusherClient(key, {
     cluster: "local",
@@ -149,6 +165,20 @@ async function pipeline() {
         body: JSON.stringify(data),
       });
     assert.equal((await post("media/sign", file, "invalid")).status, 401);
+    const badGrant = await post("media/sign", file);
+    assert.equal(badGrant.status, 200);
+    const fake = await badGrant.json();
+    await put(fake.uploadUrl, Buffer.alloc(file.size));
+    const rejected = await post("posts", {
+      caption: "Should never appear",
+      mediaUrl: fake.publicUrl,
+    });
+    assert.equal(rejected.status, 400);
+    assert.equal(
+      await mongoose.connection.collection("posts").countDocuments(),
+      0,
+    );
+    console.log("PASS forged object returned HTTP 400 with no MongoDB record");
     const grant = await post("media/sign", file);
     assert.equal(grant.status, 200);
     const { uploadUrl, publicUrl } = await grant.json();
