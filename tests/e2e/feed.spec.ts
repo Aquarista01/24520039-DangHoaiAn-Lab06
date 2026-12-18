@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 test.beforeEach(async ({ page }) => {
   const errors: string[] = [];
@@ -14,13 +15,11 @@ test.beforeEach(async ({ page }) => {
   });
   await page.goto("/");
   await expect(page.getByRole("article").first()).toBeVisible();
-  test
-    .info()
-    .annotations.push({
-      type: "runtime",
-      description: "Console and network monitored",
-    });
-  page.on("close", () => {});
+  test.info().annotations.push({
+    type: "runtime",
+    description: "Console and network monitored",
+  });
+
   Object.assign(test.info(), { runtimeErrors: errors });
 });
 test.afterEach(() => {
@@ -37,6 +36,12 @@ for (const width of [1440, 390]) {
       ).toBeLessThanOrEqual(width);
       if (process.env.CAPTURE)
         await page.screenshot({ path: "docs/evidence/feed-" + width + ".png" });
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(
+        violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+      ).toEqual([]);
       await page.keyboard.press("Tab");
       await expect(page.getByText("Skip to posts")).toBeFocused();
       const story = page.getByRole("button", { name: /Player POV/ });
@@ -65,7 +70,7 @@ test("register, sign out, sign in, direct PUT and remote delta without refetch",
   page,
   context,
 }) => {
-  const email = randomUUID() + "@example.org";
+  const email = "review" + randomUUID().slice(0, 4) + "@example.org";
   const pw = randomUUID();
   const other = await context.newPage();
   let reads = 0;
@@ -91,7 +96,8 @@ test("register, sign out, sign in, direct PUT and remote delta without refetch",
     }
   }
   await page.getByText("Add evidence", { exact: true }).first().click();
-  const caption = "Test frame " + randomUUID();
+  const caption =
+    "Player view at 04:15 · Practice frame " + randomUUID().slice(0, 4);
   await page.getByLabel("Caption").fill(caption);
   const input = page.locator("input[type=file]");
   await input.setInputFiles({
