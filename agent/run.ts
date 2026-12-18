@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { openai, createOpenAI } from "@ai-sdk/openai";
 import { connect } from "./client";
 import { qaAgent } from "./qaAgent";
+import { fixtureSuggestion } from "./fixture";
 import { review } from "./approval";
 
 const client = await connect();
@@ -18,10 +19,7 @@ try {
       abortSignal: AbortSignal.timeout(150000),
     });
     const report = result.steps[0].toolResults[0];
-    const target =
-      /<button\s+(?:type="button"\s+)?onClick=\{save\}>\s*Save\s*<\/button>/;
-    console.error(JSON.stringify(result.text));
-    const candidate = target.exec(result.text)?.[0];
+    const candidate = fixtureSuggestion(report?.output, result.text);
     if (!report || report.toolName !== "audit_wcag_buttons" || !candidate)
       throw Error("Local model did not complete the fixture review");
     console.log(

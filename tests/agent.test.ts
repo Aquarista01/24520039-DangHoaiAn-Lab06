@@ -5,6 +5,26 @@ import { review } from "../agent/approval";
 import { connect } from "../agent/client";
 import { readFile } from "node:fs/promises";
 
+import { fixtureSuggestion } from "../agent/fixture";
+
+it("accepts only a grounded native button suggestion for the local probe", () => {
+  const audit = {
+    findings: [
+      { file: "tests/fixtures/broken.tsx", rule: "use-native-button" },
+    ],
+  };
+  const valid = "<button onClick={save}>Save</button>";
+  expect(fixtureSuggestion(audit, valid)).toBe(valid);
+  expect(fixtureSuggestion({ findings: [] }, valid)).toBeUndefined();
+  for (const text of [
+    '<div role="button">Save</div>',
+    "<Save/>",
+    valid + "<script/>",
+  ]) {
+    expect(fixtureSuggestion(audit, text)).toBeUndefined();
+  }
+});
+
 const patch = { file: "App.tsx", before: "Evidence feed", after: "Changed" };
 function repeated(toolName: string, input: unknown) {
   return new MockLanguageModelV3({
