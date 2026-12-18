@@ -15,7 +15,13 @@ async function serve(app: Express) {
 }
 let api: string;
 let token: string;
-const file = { mimeType: "image/png", size: 3 };
+import sharp from "sharp";
+const bytes = await sharp({
+  create: { width: 3, height: 3, channels: 3, background: "white" },
+})
+  .png()
+  .toBuffer();
+const file = { mimeType: "image/png", size: bytes.length };
 async function post(route: string, body: unknown, auth = token) {
   return fetch(api + "/api/" + route, {
     method: "POST",
@@ -72,7 +78,7 @@ it("requires a complete, owned, single-use upload and returns the stored post", 
     fetch(uploadUrl, {
       method: "PUT",
       headers: { "Content-Type": type, "If-None-Match": "*" },
-      body: "abc",
+      body: bytes,
     });
   expect((await put("image/jpeg")).status).toBe(400);
   expect((await put("image/png")).ok).toBe(true);
@@ -87,4 +93,20 @@ it("requires a complete, owned, single-use upload and returns the stored post", 
     username: "one",
     verified: false,
   });
+});
+it("never serves or publishes a fake image, even at the signed length", async () => {
+  const { uploadUrl, publicUrl } = await (
+    await post("v2/media/sign", file)
+  ).json();
+  const put = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": "image/png", "If-None-Match": "*" },
+    body: Buffer.alloc(file.size),
+  });
+  expect(put.status).toBe(400);
+  expect((await fetch(publicUrl)).status).toBe(404);
+  expect(
+    (await post("v2/posts", { caption: "Invalid", mediaUrl: publicUrl }))
+      .status,
+  ).toBe(403);
 });

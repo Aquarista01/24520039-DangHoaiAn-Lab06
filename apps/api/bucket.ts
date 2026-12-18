@@ -1,4 +1,5 @@
 import express from "express";
+import { validateImage } from "./image";
 import { randomUUID } from "node:crypto";
 import { newKey, ttl, type Storage } from "./storage";
 import type { Media } from "../../packages/contracts";
@@ -49,7 +50,7 @@ export function localBucket(origin: string, web: string) {
   app.put(
     "/put/:token",
     express.raw({ type: () => true, limit: "5mb", inflate: false }),
-    (req, res) => {
+    async (req, res) => {
       const grant = grants.get(req.params.token);
       if (!grant || grant.expires <= Date.now()) {
         res.sendStatus(403);
@@ -64,6 +65,15 @@ export function localBucket(origin: string, web: string) {
         return;
       }
       grants.delete(req.params.token);
+      try {
+        await validateImage(req.body, {
+          mimeType: grant.mimeType,
+          size: grant.size,
+        });
+      } catch {
+        res.sendStatus(400);
+        return;
+      }
       objects.set(origin + "/" + grant.key, {
         uid: grant.uid,
         bytes: req.body,
@@ -80,5 +90,9 @@ export function localBucket(origin: string, web: string) {
     }
     res.type(item.type).send(item.bytes);
   });
+  const errors: express.ErrorRequestHandler = (err, _req, res, _next) => {
+    res.sendStatus([400, 413, 415].includes(err.status) ? 400 : 500);
+  };
+  app.use(errors);
   return { app, storage };
 }

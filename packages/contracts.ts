@@ -10,14 +10,27 @@ export const PostSchema = z.object({
   alt: z.string().optional(),
 });
 export type Post = z.infer<typeof PostSchema>;
-export const mediaSchema = z.strictObject({
-  mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-  size: z
-    .number()
-    .int()
-    .positive()
-    .max(5 * 1024 * 1024),
-});
+const extensions = {
+  "image/jpeg": /\.jpe?g$/i,
+  "image/png": /\.png$/i,
+  "image/webp": /\.webp$/i,
+};
+export const mediaSchema = z
+  .strictObject({
+    fileName: z.string().min(1).max(255).optional(),
+    mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+    size: z
+      .number()
+      .int()
+      .positive()
+      .max(5 * 1024 * 1024),
+  })
+  .refine(
+    (data) =>
+      data.fileName === undefined ||
+      extensions[data.mimeType].test(data.fileName),
+    "Image extension does not match its type",
+  );
 export type Media = z.infer<typeof mediaSchema>;
 export const postInput = z.strictObject({
   caption: PostSchema.shape.caption,

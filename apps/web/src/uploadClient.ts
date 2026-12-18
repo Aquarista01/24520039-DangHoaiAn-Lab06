@@ -65,7 +65,11 @@ export async function upload(
   signal: AbortSignal,
   progress: (n: number) => void,
 ) {
-  const meta = mediaSchema.parse({ mimeType: file.type, size: file.size });
+  const meta = mediaSchema.parse({
+    mimeType: file.type,
+    size: file.size,
+    fileName: file.name,
+  });
   const urls = z
     .object({
       uploadUrl: z.url({ protocol: /^https?$/ }),

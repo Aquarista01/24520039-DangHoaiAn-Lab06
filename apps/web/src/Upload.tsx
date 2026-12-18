@@ -35,8 +35,11 @@ export function ImageUpload({
           onError("");
           if (!file) return;
           if (
-            !mediaSchema.safeParse({ mimeType: file.type, size: file.size })
-              .success
+            !mediaSchema.safeParse({
+              mimeType: file.type,
+              size: file.size,
+              fileName: file.name,
+            }).success
           ) {
             e.currentTarget.value = "";
             onError("Choose a JPEG, PNG or WEBP up to 5 MB.");
