@@ -14,6 +14,7 @@ const schema = new mongoose.Schema(
     username: field,
     caption: field,
     mediaUrl: field,
+    verified: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
