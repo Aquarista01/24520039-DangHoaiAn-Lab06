@@ -38,3 +38,15 @@ it("tears down the exact Pusher subscription", () => {
   expect(client.unsubscribe).toHaveBeenCalledWith("posts");
   expect(client.disconnect).toHaveBeenCalledOnce();
 });
+it("accepts HTTP loopback assets in the local preview", () => {
+  expect(
+    prepend([], {
+      _id: "1",
+      authorUid: "u",
+      username: "u",
+      caption: "local",
+      mediaUrl: "http://127.0.0.1:5173/stage.jpg",
+      createdAt: new Date().toISOString(),
+    }),
+  ).toHaveLength(1);
+});
