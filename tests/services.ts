@@ -19,6 +19,7 @@ import { S3Client, HeadObjectCommand } from "@aws-sdk/client-s3";
 import Pusher from "pusher";
 import PusherClient from "pusher-js";
 import mongoose from "mongoose";
+import { databaseUri } from "../apps/api/database";
 import { serviceAdapters } from "../apps/api/cloud";
 import { s3Storage } from "../apps/api/storage";
 import { createApi } from "../apps/api/app";
@@ -148,7 +149,10 @@ async function pipeline() {
       event("pusher:subscription_succeeded"),
       once(server, "listening"),
       mongoose.connect(
-        "mongodb://127.0.0.1:27027/replay_" + randomUUID().replaceAll("-", ""),
+        databaseUri.parse(
+          "mongodb://127.0.0.1:27027/replay_" +
+            randomUUID().replaceAll("-", ""),
+        ),
         { serverSelectionTimeoutMS: 7000 },
       ),
     ]);

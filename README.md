@@ -47,10 +47,14 @@ The browser submits the original filename, MIME type and byte count. The API rej
 Copy the example at the root with `Copy-Item .env.example .env` once. Restart both processes after changes. Only VITE_ values may reach the browser. Keep private JSON outside this checkout.
 
 1. Set VITE_MODE to cloud. Enable email/password authentication in Firebase. Set VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN and VITE_FIREBASE_PROJECT_ID from the web app. Point GOOGLE_APPLICATION_CREDENTIALS to an external Admin credential for the same project.
-2. Provide MONGODB_URI for a dedicated database. Set PUSHER_APP_ID, PUSHER_SECRET, VITE_PUSHER_KEY and VITE_PUSHER_CLUSTER for one Channels app.
+2. Provide MONGODB_URI for a dedicated database using an explicit mongodb:// host list. Use TLS and SCRAM for remote connections. In Atlas choose the standard connection string and include the replica set options. Set PUSHER_APP_ID, PUSHER_SECRET, VITE_PUSHER_KEY and VITE_PUSHER_CLUSTER for one Channels app.
 3. Provide AWS_REGION, S3_BUCKET and the HTTPS CDN_BASE_URL mapped to the bucket root. Use the AWS credential chain or AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. Grant the service PutObject and GetObject under incoming/evidence/ and PutObject under evidence/. Versioned buckets also need GetObjectVersion on the source. Keep incoming/ private and expire staged objects with a lifecycle rule, including noncurrent versions. Allow the CDN to read only evidence/ from a separate origin with nosniff.
 4. Configure bucket CORS for the exact web origin, PUT and the Content-Type and If-None-Match headers. Block public bucket access. Test browser preflight and a full upload with the intended CDN before deployment.
 5. VITE_SENTRY_DSN independently enables a React error boundary, browser tracing and LCP, INP and CLS reporting. No DSN is required for the local lab. OPENAI_API_KEY and QA_MODEL enable the optional model run. Keep both server-side. Use synthetic data when running model-backed browser checks.
+
+### Dependency security
+
+Mongoose 8 is required for the exercise. The lockfile uses the 6.22.0 MongoDB driver for the [timeout fix](https://github.com/advisories/GHSA-77w5-j825-v4qm). npm audit still flags mongodb and its parent mongoose. The remaining [SRV](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [OIDC](https://github.com/advisories/GHSA-c5cf-gf4q-92vj) fixes require driver 7.x. apps/api/database.ts rejects SRV URIs and non-SCRAM authentication mechanisms before connecting. This limits exposure in Replay. It does not patch the dependency. Reassess the driver before deploying outside the lab.
 
 ## Verification
 

@@ -3,6 +3,7 @@ import { getAuth } from "firebase-admin/auth";
 import mongoose from "mongoose";
 import { S3Client } from "@aws-sdk/client-s3";
 import Pusher from "pusher";
+import { databaseUri } from "./database";
 import { z } from "zod/v4";
 import { s3Storage, type Storage } from "./storage";
 import type { Services } from "./app";
@@ -25,7 +26,7 @@ export async function cloudServices(): Promise<Services> {
   const required = z.string().min(1);
   const env = z
     .object({
-      MONGODB_URI: required,
+      MONGODB_URI: databaseUri,
       VITE_FIREBASE_PROJECT_ID: required,
       AWS_REGION: required,
       S3_BUCKET: required,
