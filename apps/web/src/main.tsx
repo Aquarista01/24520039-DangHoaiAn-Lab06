@@ -1,10 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Auth } from "./Account";
+import { App } from "./App";
 const container = document.getElementById("root");
 if (!container) throw Error("Missing root");
 createRoot(container).render(
   <StrictMode>
-    <Auth />
+    <App />
   </StrictMode>,
 );
