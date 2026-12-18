@@ -21,5 +21,5 @@ export const mediaSchema = z.strictObject({
 export type Media = z.infer<typeof mediaSchema>;
 export const postInput = z.strictObject({
   caption: PostSchema.shape.caption,
-  mediaUrl: z.httpUrl(),
+  mediaUrl: z.url({ protocol: /^https?$/ }),
 });

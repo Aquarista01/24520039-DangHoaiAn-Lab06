@@ -67,7 +67,10 @@ export async function upload(
 ) {
   const meta = mediaSchema.parse({ mimeType: file.type, size: file.size });
   const urls = z
-    .object({ uploadUrl: z.httpUrl(), publicUrl: z.httpUrl() })
+    .object({
+      uploadUrl: z.url({ protocol: /^https?$/ }),
+      publicUrl: z.url({ protocol: /^https?$/ }),
+    })
     .parse(await send("media/sign", meta, token, signal));
   const data = postInput.parse({ caption, mediaUrl: urls.publicUrl });
   await put(urls.uploadUrl, file, signal, progress);
