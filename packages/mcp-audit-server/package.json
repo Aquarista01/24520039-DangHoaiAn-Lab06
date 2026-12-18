@@ -1,0 +1,8 @@
+{
+  "name": "@lab/mcp-audit-server",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0"
+  }
+}

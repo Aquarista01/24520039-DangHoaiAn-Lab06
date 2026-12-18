@@ -1,0 +1,12 @@
+{
+  "name": "@lab/qa",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@playwright/mcp": "0.0.88",
+    "chrome-devtools-mcp": "1.17.0",
+    "ai": "^7.1.14",
+    "@ai-sdk/openai": "^4.0.140"
+  }
+}

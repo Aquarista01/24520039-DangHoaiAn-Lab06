@@ -1,0 +1,2 @@
+const apiKey = "FAKE_TEST_ONLY_INVALID"
+const clientSecret = "NOT_A_REAL_VALUE"

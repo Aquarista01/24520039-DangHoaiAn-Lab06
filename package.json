@@ -13,7 +13,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --exclude tests/e2e/**",
     "api": "node --env-file-if-exists=.env --import tsx apps/api/index.ts",
-    "dev": "concurrently -k \"npm run api\" \"npm run web\""
+    "dev": "concurrently -k \"npm run api\" \"npm run web\"",
+    "audit": "tsx packages/mcp-audit-server/index.ts",
+    "qa": "node --env-file-if-exists=.env --import tsx agent/run.ts",
+    "qa:browser": "tsx agent/browser.ts",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
