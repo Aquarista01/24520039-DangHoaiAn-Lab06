@@ -26,7 +26,9 @@
     "test:services": "node --import tsx tests/services.ts"
   },
   "overrides": {
-    "mongoose@8": { "mongodb": "6.22.0" }
+    "mongoose@8": {
+      "mongodb": "6.22.0"
+    }
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
@@ -49,5 +51,10 @@
   },
   "dependencies": {
     "zod": "^4.6.7"
+  },
+  "allowScripts": {
+    "@firebase/util": false,
+    "protobufjs": false,
+    "esbuild@0.28.2": true
   }
 }
