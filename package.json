@@ -22,6 +22,7 @@
     "verify": "npm run typecheck && npm run lint && npm test && npm run e2e && npm run build",
     "lighthouse": "node tests/lighthouse.mjs",
     "test:sentry": "node --import tsx tests/sentry.mjs",
+    "qa:local": "node --import tsx agent/run.ts --local",
     "test:services": "node --import tsx tests/services.ts"
   },
   "devDependencies": {

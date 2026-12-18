@@ -1,0 +1,26 @@
+{
+  "steps": 2,
+  "tool": "audit_wcag_buttons",
+  "report": {
+    "scanned": 1,
+    "findings": [
+      {
+        "file": "tests/fixtures/broken.tsx",
+        "line": 2,
+        "rule": "use-native-button"
+      },
+      {
+        "file": "tests/fixtures/broken.tsx",
+        "line": 2,
+        "rule": "missing-accessible-name"
+      },
+      {
+        "file": "tests/fixtures/broken.tsx",
+        "line": 2,
+        "rule": "invalid-pressed"
+      }
+    ]
+  },
+  "scope": "use-native-button only, manual review required",
+  "suggestion": "<button onClick={save}>Save</button>"
+}
