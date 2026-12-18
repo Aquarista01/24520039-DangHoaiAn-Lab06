@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import { S3Client } from "@aws-sdk/client-s3";
 import Pusher from "pusher";
 import { z } from "zod/v4";
-import { s3Storage } from "./storage";
+import { s3Storage, type Storage } from "./storage";
 import type { Services } from "./app";
 
 const field = { type: String, required: true };
@@ -38,6 +38,8 @@ export async function cloudServices(): Promise<Services> {
       VITE_PUSHER_KEY: required,
     })
     .parse(process.env);
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST)
+    throw Error("Use the isolated services test for emulated tokens");
   const auth = getAuth(
     initializeApp({
       credential: applicationDefault(),
@@ -60,6 +62,13 @@ export async function cloudServices(): Promise<Services> {
     useTLS: true,
   });
   await mongoose.connect(env.MONGODB_URI);
+  return serviceAdapters(auth, storage, pusher);
+}
+export function serviceAdapters(
+  auth: ReturnType<typeof getAuth>,
+  storage: Storage,
+  pusher: Pusher,
+): Services {
   return {
     storage,
     verify: async (token) => {
