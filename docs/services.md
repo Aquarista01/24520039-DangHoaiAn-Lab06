@@ -61,4 +61,3 @@ npm.cmd run qa:local
 ```
 
 The model must call audit_wcag_buttons for the broken fixture and suggest one native Save button. The second prompt gives it the intended handler. Only a matching suggestion for a reported rule passes. See the [two-step result](evidence/qa-local.json). This is a constrained inference test, not an autonomous review of Replay. Output can vary. No edit is performed. The full agent's 15-step limit and approval behavior are tested separately with a scripted model. Hosted model use is optional and may incur charges.
-
