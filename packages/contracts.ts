@@ -10,3 +10,16 @@ export const PostSchema = z.object({
   alt: z.string().optional(),
 });
 export type Post = z.infer<typeof PostSchema>;
+export const mediaSchema = z.strictObject({
+  mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  size: z
+    .number()
+    .int()
+    .positive()
+    .max(5 * 1024 * 1024),
+});
+export type Media = z.infer<typeof mediaSchema>;
+export const postInput = z.strictObject({
+  caption: PostSchema.shape.caption,
+  mediaUrl: z.httpUrl(),
+});

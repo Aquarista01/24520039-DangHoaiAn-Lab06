@@ -11,7 +11,9 @@
     "web": "vite apps/web --host 127.0.0.1",
     "build": "vite build apps/web",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --exclude tests/e2e/**"
+    "test": "vitest run --exclude tests/e2e/**",
+    "api": "node --env-file-if-exists=.env --import tsx apps/api/index.ts",
+    "dev": "concurrently -k \"npm run api\" \"npm run web\""
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
@@ -22,7 +24,8 @@
     "tsx": "^4.23.16",
     "typescript": "5.9",
     "vite": "^8.4.4",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "concurrently": "^10.1.0"
   },
   "dependencies": {
     "zod": "^4.6.7"
